@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BestDeals Data Bundle</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 400px; margin: 40px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+    h2 { text-align: center; color: #003366; }
+    label { font-weight: bold; display: block; margin-top: 10px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; }
+    button { background-color: #008000; color: white; border: none; font-weight: bold; margin-top: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h2>BestDeals Data Bundle</h2>
+
+  <form id="dataForm">
+    <label for="phone">Mobile Money Number:</label>
+    <input type="tel" id="phone" placeholder="e.g. 0556036119" required>
+
+    <label for="network">Select Network:</label>
+    <select id="network" required>
+      <option value="MTN">MTN</option>
+      <option value="Telecel">Telecel</option>
+      <option value="AT">AT (AirtelTigo)</option>
+    </select>
+
+    <label for="bundle">Select Data Package:</label>
+    <select id="bundle" required>
+      <option value="1GB">1 GB - GH₵ 5.00</option>
+      <option value="2GB">2 GB - GH₵ 9.50</option>
+      <option value="3GB">3 GB - GH₵ 14.00</option>
+      <option value="5GB">5 GB - GH₵ 23.00</option>
+      <option value="10GB">10 GB - GH₵ 44.00</option>
+    </select>
+
+    <button type="submit" id="payBtn">Buy Data Now</button>
+</form>
+
+  <!-- Paystack Inline JS -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+  const bundlePrices = {
+    '1GB': 5.00,
+    '2GB': 9.50,
+    '3GB': 14.00,
+    '5GB': 23.00,
+    '10GB': 44.00
+  };
+
+  document.getElementById('dataForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const phone = document.getElementById('phone').value;
+    const network = document.getElementById('network').value;
+    const packageSize = document.getElementById('bundle').value;
+    const amount = bundlePrices[packageSize];
+
+    const payBtn = document.getElementById('payBtn');
+    payBtn.innerText = 'Processing...';
+    payBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/pay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, network, packageSize, amount })
+      });
+
+      const data = await res.json();
+
+      if (data.authorization_url) {
+        window.location.href = data.authorization_url;
+      } else {
+        alert('Could not start payment. Please check backend log.');
+        payBtn.innerText = 'Pay Now';
+        payBtn.disabled = false;
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to connect to local server.');
+      payBtn.innerText = 'Pay Now';
+      payBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
